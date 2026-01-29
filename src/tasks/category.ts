@@ -1,0 +1,1 @@
+export type Category = 'Work' | 'Study' | 'Personal' | 'Bug';

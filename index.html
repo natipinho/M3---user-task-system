@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="src/img/image-JDRRmMHhYVAkfx593m52YMvKWp7qFg.png" type="image/png">
+  <title> Productivity Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://kit.fontawesome.com/ba32721813.js" crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+  <header class="main-header">
+    <div class="logo">
+      <img src="./src/img/image-JDRRmMHhYVAkfx593m52YMvKWp7qFg.png" alt="Calendário"> 
+      Productivity Manager
+    </div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#" onclick="showSection('tasks')" id="nav-tasks">📋 Tasks</a></li>
+        <li><a href="#" onclick="showSection('users')" id="nav-users">👥 Users</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="content-wrapper">
+
+    <section id="section-tasks" class="taskManager">
+      <h1>📋 Task Manager</h1>
+      
+
+      <div id="task-stats"></div>
+      
+      <div class="add-task-div">
+        <input id="task-input" type="text" placeholder="Nova tarefa...">
+        <button id="add-task-btn" title="Adicionar tarefa">➕ Add</button>
+      </div>
+
+      <div class="filter-buttons">
+        <button id="filter-all-tasks-btn" class="btn-filter active">All</button>
+        <button id="filter-pending-btn" class="btn-filter">Pending</button>
+        <button id="filter-completed-btn" class="btn-filter">Completed</button>
+        <button id="clear-completed-btn" class="btn-clear">🗑️ Clean Completed Tasks</button>
+      </div>
+
+      <ul id="task-list" class="task-list"></ul>
+      
+      <div class="search-sort-bar">
+        <input id="task-search-input" type="text" placeholder="🔍 Search tasks...">
+        <button id="sort-task-btn" class="btn-sort">Sort A-Z</button>
+      </div>
+    </section>
+
+    <section id="section-users" class="taskManager" style="display: none;">
+      <header>
+        <h1>👥 User Dashboard</h1>
+      </header>
+
+      <div id="user-stats"></div>
+
+
+      <div class="add-user-form">
+        <input id="user-name-input" type="text" placeholder="Full name">
+        <input id="user-email-input" type="email" placeholder="Email">
+        <button id="add-user-btn" class="btn-add">➕ Add</button>
+      </div>
+
+      <div id="user-warning" class="warning-container"></div>
+
+      <div class="filter-buttons">
+        <button id="filter-all-users-btn" class="btn-filter active">All</button>
+        <button id="filter-active-btn" class="btn-filter">Active</button>
+        <button id="filter-inactive-btn" class="btn-filter">Inactive</button>
+      </div>
+
+      <div id="user-container" class="user-grid"></div>
+      
+
+      <div class="search-sort-bar">
+        <input id="user-search-input" type="text" placeholder="🔍 Search users...">
+        <button id="sort-user-btn" class="btn-sort">Sort A-Z</button>
+      </div>
+    </section>
+
+    
+    <section id="section-dashboard" class="taskManager" style="display: none;">
+      <h1>📊 Dashboard </h1>
+      
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <h2>👥 Users </h2>
+          <div id="dashboard-user-stats"></div>
+        </div>
+
+        <div class="dashboard-card">
+          <h2>📋 Tasks </h2>
+          <div id="dashboard-task-stats"></div>
+        </div>
+
+        <div class="dashboard-card full-width">
+          <h2>📝 History</h2>
+          <div id="dashboard-logs">
+            <p class="text-muted">Sistema de logs ativo. Consulte o console para detalhes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function showSection(type) {
+      const taskSec = document.getElementById('section-tasks');
+      const userSec = document.getElementById('section-users');
+      const dashSec = document.getElementById('section-dashboard');
+
+      // Remover active de todos os nav links
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.classList.remove('active');
+      });
+
+      // Esconder todas as secções
+      taskSec.style.display = 'none';
+      userSec.style.display = 'none';
+      dashSec.style.display = 'none';
+
+      // Mostrar secção selecionada
+      if (type === 'tasks') {
+        taskSec.style.display = 'block';
+        document.getElementById('nav-tasks').classList.add('active');
+      } else if (type === 'users') {
+        userSec.style.display = 'block';
+        document.getElementById('nav-users').classList.add('active');
+      } else if (type === 'dashboard') {
+        dashSec.style.display = 'block';
+        document.getElementById('nav-dashboard').classList.add('active');
+      }
+    }
+
+    showSection('tasks');
+  </script>
+  <script type="module" src="./dist/main.js"></script>
+</body>
+</html>
