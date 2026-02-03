@@ -25,6 +25,22 @@ import {
     renderUserStats,
 } from './ui/index.js';
 
+import { SystemConfig } from './services/SystemConfig.js';
+import { IdGenerator } from './utils/IdGenerator.js';
+import { SystemLogger } from './logs/systemLogger.js';
+import { GlobalValidators } from './utils/GlobalValidator.js';
+import { BusinessRules } from './services/BusinessRules.js';
+import { EntityList } from './utils/EntityList.js';
+import { SimpleCache } from './utils/SimpleCache.js';
+import { Favorites } from './utils/Favorites.js';
+import { Paginator } from './utils/Paginator.js';
+import { TagManager } from './utils/TagManager.js';
+import { WatcherSystem } from './utils/WatcherSystem.js';
+import { PriorityManager } from './utils/PriorityManager.js';
+import { RatingSystem } from './utils/RatingSystem.js';
+import { DependencyGraph } from './utils/DependencyGraph.js';
+
+
 
 let currentUserFilter: 'all' | 'active' | 'inactive' = 'all';
 let currentTaskFilter: 'all' | 'pending' | 'completed' = 'all';
@@ -51,6 +67,8 @@ function initializeData(): void {
     addTask(task3);
     addTask(task4);
     addTask(task5);
+
+}
 
 function renderAll(): void {
     updateUserList();
@@ -228,14 +246,147 @@ function init(): void {
     console.log('🚀 Initializing Project Management System...');
 
     initializeData();
+
+    //teste Guiados 5 - EX7
+    console.log('---- teste Guiados 5 - EX7')
+    SystemConfig.setEnvironment('development');
+
+    const info = SystemConfig.getInfo();
+    SystemLogger.log(`System started - App: ${info.appName}, Version: ${info.version}, Environment: ${info.environment}`);
+
+    const userId = IdGenerator.generate();
+    const taskId = IdGenerator.generate();
+    SystemLogger.log(`User #${userId} and Task #${taskId} created`);
+
+    const email = 'teste@email.com';
+    if (GlobalValidators.isValidEmail(email)) {
+        SystemLogger.log(`Email ${email} is valid`);
+    } else {
+        SystemLogger.log(`Email ${email} is invalid`);
+    }
+
+    const isBlocked = false;
+    if (BusinessRules.canTaskBeCompleted(isBlocked)) {
+        SystemLogger.log(`Task #${taskId} can be completed`);
+    } else {
+        SystemLogger.log(`Task #${taskId} is blocked`);
+    }
+
+    console.log(SystemLogger.getLogs());
+    console.log(SystemConfig.getInfo());
+
+    //teste Guiados 6 - EX1
+    console.log('---- teste Guiados 6 - EX1')
+    const userList = new EntityList<{ id: number, name: string }>();
+    userList.add({ id: 1, name: 'Joana' });
+    userList.add({ id: 2, name: 'Debora' });
+
+    const taskList = new EntityList<{ id: number, title: string }>();
+    taskList.add({ id: 1, title: 'Ir à farmácia' });
+    taskList.add({ id: 2, title: 'Pagar conta de luz' });
+
+    console.log(userList.getAll());
+    console.log(taskList.getAll());
+
+    //teste Guiados 6 - EX2
+    console.log('---- teste Guiados 6 - EX2')
+    const userCache = new SimpleCache<number, { id: number, name: string }>(); //como já é essa tipagem no ex anterior, ele funciona sem
+    userCache.set(1, { id: 1, name: 'Joana' });
+    console.log(userCache.get(1));
+
+    const taskCache = new SimpleCache<number, { id: number, title: string }>();
+    taskCache.set(10, { id: 1, title: 'Ir à farmácia' });
+    console.log(taskCache.get(10));
+
+    //teste Guiados 6 - EX3
+    console.log('---- teste Guiados 6 - EX3')
+    const user1 = { id: 1, name: 'Alice' };
+    const user2 = { id: 2, name: 'Bob' };
+    const user3 = { id: 3, name: 'Amanda' };
+    const user4 = { id: 4, name: 'Brian' };
+
+    const favUsers = new Favorites<typeof user1>();
+    favUsers.add(user1);
+    favUsers.add(user2);
+    favUsers.add(user3);
+    favUsers.add(user4);
+    favUsers.remove(user1);
+
+    console.log(favUsers.getAll());
+
+    //teste Guiados 6 - EX4
+    console.log('---- teste Guiados 6 - EX4')
+    const paginator = new Paginator();
+    const page1 = paginator.paginate(userList.getAll(), 1, 2);
+    const page2 = paginator.paginate(userList.getAll(), 2, 2);
+    const page3 = paginator.paginate(userList.getAll(), 3, 2); //analisar
+
+    console.log(page1);
+    console.log(page2);
+    console.log(page3);
+
+    //teste Autonomos 6 - EX1
+    console.log('---- teste Autonomos 6 - EX1')
+    const tagManager = new TagManager<TaskClass>();
+    const tasks = getAllTasks();
+    const firstTask = tasks[0];
+
+    tagManager.addTag(firstTask, 'urgente');
+    tagManager.addTag(firstTask, 'backend');
+    console.log('Tags da Tarefa:', tagManager.getTags(firstTask));
+
+    //teste Autonomos 6 - EX2
+    console.log('---- teste Autonomos 6 - EX2')
+    const watcherSystem = new WatcherSystem<TaskClass, UserClass>();
+    let allTasks = getAllTasks();
+    const allUsers = getAllUsers();
+
+    if (allTasks[0] && allUsers[0] && allUsers[1]) {
+        watcherSystem.watch(allTasks[0], allUsers[0]);
+        watcherSystem.watch(allTasks[0], allUsers[1]);
+        console.log('Watchers da tarefa:', watcherSystem.getWatchers(allTasks[0]));
+    }
+    //teste Autonomos 6 - EX3
+    console.log('---- teste Autonomos 6 - EX3')
+    const priorityManager = new PriorityManager<TaskClass>();
+    const allOfTasks = getAllTasks();
+
+    if (allOfTasks[0] && allOfTasks[1]) {
+        priorityManager.setPriority(allOfTasks[0], 10);
+        priorityManager.setPriority(allOfTasks[1], 5);
+        console.log('Prioridade tarefa 0:', priorityManager.getPriority(allTasks[0]));
+        console.log('Todas as prioridades:', priorityManager.getAll());
+    }
+
+    //teste Autonomos 6 - EX4
+    console.log('---- teste Autonomos 6 - EX4')
+    const ratedTasks = getAllTasks();
+
+    const ratingSystem = new RatingSystem<TaskClass>();
+    if (allTasks[0]) {
+        ratingSystem.rate(ratedTasks[0], 5);
+        ratingSystem.rate(ratedTasks[0], 3);
+        console.log('Rating average:', ratingSystem.getAverage(allTasks[0]));
+    }
+
+    //teste Autonomos 6 - EX5
+    console.log('---- teste Autonomos 6 - EX5')
+    const depGraph = new DependencyGraph<TaskClass>();
+    if (ratedTasks[0] && ratedTasks[1] && ratedTasks[2]) {
+        depGraph.addDependency(ratedTasks[1], ratedTasks[0]);
+        depGraph.addDependency(ratedTasks[2], ratedTasks[1]);
+        console.log('Task 1 dependencies:', depGraph.getDependencies(ratedTasks[1]));
+        console.log('Does task 1 have dependencies?', depGraph.hasDependencies(ratedTasks[1]));
+    }
+
+    //inicialização
+    console.log('---- inicialização')
     setupUserControls();
     setupTaskControls();
-
     renderAll();
-
     console.log('✅ System ready!');
 
 }
 
+
 init();
-}

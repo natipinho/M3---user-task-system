@@ -1,5 +1,6 @@
 import { UserClass } from '../models/UserClass.js';
 import { AssignmentService } from '../services/assignmentService.js';
+import { SystemConfig } from '../services/SystemConfig.js';
 import { showUserModal } from './modalManager.js';
 
 const assignmentService = new AssignmentService();
@@ -71,3 +72,4 @@ export function renderUsers(users: UserClass[], containerId: string = 'user-cont
         container.appendChild(card);
     });
 }
+
